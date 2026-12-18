@@ -30,9 +30,32 @@ main {
   justify-items: center;
   padding: max(16px, env(safe-area-inset-top)) 16px max(14px, env(safe-area-inset-bottom));
 }
-.flower { width: 100%; max-width: 900px; height: 100%; overflow: visible; }
+.garden { position: relative; width: 100%; height: 100%; min-height: 0; display: flex; align-items: flex-end; justify-content: center; }
+.flower { flex: none; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.side { display: none; }
+.flip { transform: scaleX(-1); }
 
-.actions { display: flex; gap: 10px; padding-top: 8px; }
+/* Grass and wildflowers across the whole width, in front of the stems */
+.meadow { position: absolute; left: -16px; right: -16px; bottom: -6px; width: calc(100% + 32px); height: clamp(44px, 10vh, 110px); pointer-events: none; overflow: visible; }
+.wild g { transform-box: fill-box; transform-origin: 50% 50%; animation: nod 5s ease-in-out infinite; }
+
+/* Wide screens: a whole row of hydrangeas filling the land, the main one in the
+   middle and smaller ones overlapping outward. More appear as the screen widens. */
+@media (min-width: 760px) and (min-aspect-ratio: 1/1) {
+  .garden { overflow: visible; }
+  .flower { width: auto; aspect-ratio: 400 / 570; }
+  .side { margin-inline: -6.5%; }
+  .ring1 { display: block; height: 80%; }
+  .ring2 { height: 64%; }
+  .ring3 { height: 52%; }
+  .ring4 { height: 44%; }
+  .main { position: relative; z-index: 1; }
+}
+@media (min-width: 1080px) and (min-aspect-ratio: 1/1) { .ring2 { display: block; } }
+@media (min-width: 1380px) and (min-aspect-ratio: 1/1) { .ring3 { display: block; } }
+@media (min-width: 1700px) and (min-aspect-ratio: 1/1) { .ring4 { display: block; } }
+
+.actions { position: relative; z-index: 2; display: flex; gap: 10px; padding-top: 8px; }
 .actions button {
   font: 700 15px/1 Nunito, system-ui, sans-serif;
   min-height: 44px;
@@ -94,17 +117,17 @@ main {
 .bud { animation: breathe 2.4s ease-in-out infinite; }
 .dome { transform: scale(.1); }
 .petal { transform: scale(0) rotate(-40deg); }
-.halo { fill: #b6ff4a; opacity: 0; }
+.halo { fill: var(--halo, #b6ff4a); opacity: 0; }
 .dew { opacity: 0; }
 .sepal { stroke: #4f8a1c; stroke-width: .7; stroke-opacity: .55; }
 .eye { fill: #f6ffd6; stroke: #6aa51f; stroke-width: .8; }
 .dew circle:first-child { fill: #e9fff6aa; stroke: #ffffffaa; stroke-width: .6; }
 
 /* ---------- Open: the bud swells and splits, florets open center-out ---------- */
-.open .bud { animation: budOpen .8s ease-in forwards; }
-.open .dome { animation: pop 2.6s cubic-bezier(.4, 0, .6, 1) .3s forwards; }
+.open .bud { animation: budOpen .8s ease-in var(--d, 0s) forwards; }
+.open .dome { animation: pop 2.6s cubic-bezier(.4, 0, .6, 1) calc(var(--d, 0s) + .3s) forwards; }
 .open .petal { animation: pop 1.1s cubic-bezier(.3, 1.35, .5, 1) forwards; }
-.open .halo { animation: halo 1.6s ease 2.2s forwards, glow 4s ease-in-out 4s infinite; }
+.open .halo { animation: halo 1.6s ease calc(var(--d, 0s) + 2.2s) forwards, glow 4s ease-in-out calc(var(--d, 0s) + 4s) infinite; }
 .open .dew { animation: fade 1s ease forwards, twinkle 3s ease-in-out infinite; }
 
 @keyframes call { 0%, 100% { box-shadow: 0 0 0 0 #c6ff4d88; } 50% { box-shadow: 0 0 0 9px #c6ff4d00; } }
@@ -117,9 +140,10 @@ main {
 @keyframes twinkle { 0%, 100% { filter: none; } 50% { filter: drop-shadow(0 0 4px #fff); } }
 @keyframes sway { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(2deg); } 70% { transform: rotate(-1.8deg); } }
 @keyframes turn { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(6deg); } }
+@keyframes nod { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
 @keyframes grass { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } }
 
 /* Reduced motion: the bloom still plays when she taps, but nothing loops. */
 @media (prefers-reduced-motion: reduce) {
-  .sway, .head, .grass path, .bud, .bloom.call, .card { animation: none; }
+  .sway, .head, .grass path, .wild g, .bud, .bloom.call, .card { animation: none; }
 }
