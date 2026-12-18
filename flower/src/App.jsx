@@ -4,47 +4,41 @@ import Sky from './Sky.jsx'
 import Card from './Card.jsx'
 
 const BLOOM_DONE = 3200 // ms after tapping "Bloom" when the dome is fully open
-const CARD_AT = BLOOM_DONE + 900 // the card slides in just after the hearts
 
 export default function App() {
-  const [open, setOpen] = useState(false)
-  const [card, setCard] = useState(null) // null: not yet, true: showing, false: closed
+  const [blooms, setBlooms] = useState(0) // how many times "Bloom" was tapped
+  const [card, setCard] = useState(false)
   const sky = useRef(null)
   const flower = useRef(null)
+  const timer = useRef(0)
 
-  const openMe = () => {
-    setOpen(true)
+  const bloom = () => {
+    setBlooms(n => n + 1)
     sky.current?.bloom()
     // celebrate with a burst of hearts from the flower once it has opened
-    setTimeout(() => {
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => {
       const r = flower.current?.querySelector('.halo')?.getBoundingClientRect()
       if (r) sky.current?.burst(r.left + r.width / 2, r.top + r.height / 2, 30)
     }, BLOOM_DONE)
-    setTimeout(() => setCard(true), CARD_AT)
   }
 
+  const stop = e => e.stopPropagation()
+
   return (
-    <div className="app" onPointerDown={e => open && sky.current?.burst(e.clientX, e.clientY)}>
+    <div className="app" onPointerDown={e => blooms && sky.current?.burst(e.clientX, e.clientY)}>
       <Sky ref={sky} />
       <main>
-        <div className="top">
-          {card === false ? (
-            <button type="button" className="again" onPointerDown={e => e.stopPropagation()} onClick={() => setCard(true)}>
-              Lhynette
-            </button>
-          ) : (
-            <button
-              type="button"
-              className={open ? 'gone' : ''}
-              disabled={open}
-              onPointerDown={e => e.stopPropagation()}
-              onClick={openMe}
-            >
-              Bloom
-            </button>
-          )}
-        </div>
-        <Flower ref={flower} open={open} />
+        {/* a new key remounts the flower, so tapping Bloom again replays the bloom */}
+        <Flower key={blooms} ref={flower} open={blooms > 0} />
+        <nav className="actions">
+          <button type="button" className={`bloom${blooms ? '' : ' call'}`} onPointerDown={stop} onClick={bloom}>
+            Bloom
+          </button>
+          <button type="button" className="openme" onPointerDown={stop} onClick={() => setCard(true)}>
+            Open me
+          </button>
+        </nav>
       </main>
       {card && <Card onClose={() => setCard(false)} />}
     </div>

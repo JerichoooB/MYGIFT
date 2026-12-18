@@ -21,47 +21,38 @@ body {
 .app { user-select: none; -webkit-user-select: none; }
 .sky { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
-/* "Open me" on top, the flower filling the rest. Same on phone and laptop,
-   with the flower scaled to the screen height. */
+/* The flower fills the screen; two small buttons sit at the bottom. */
 main {
   position: relative;
   height: 100%;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
   justify-items: center;
-  padding: max(24px, env(safe-area-inset-top)) 16px max(8px, env(safe-area-inset-bottom));
+  padding: max(16px, env(safe-area-inset-top)) 16px max(14px, env(safe-area-inset-bottom));
 }
-.top { height: clamp(72px, 12vh, 110px); display: grid; place-items: center; }
 .flower { width: 100%; max-width: 900px; height: 100%; overflow: visible; }
 
-button {
-  font: 700 clamp(28px, 7vw, 40px)/1 "Dancing Script", cursive;
-  color: #1b2a06;
-  background: linear-gradient(#e4ffa6, var(--lime));
-  border: 0;
+.actions { display: flex; gap: 10px; padding-top: 8px; }
+.actions button {
+  font: 700 15px/1 Nunito, system-ui, sans-serif;
+  min-height: 44px;
+  padding: 0 20px;
   border-radius: 999px;
-  min-height: 56px;
-  padding: 10px 36px 14px;
   cursor: pointer;
-  box-shadow: 0 0 0 0 #c6ff4d88, 0 8px 30px #c6ff4d55;
-  animation: call 2s ease-in-out infinite;
-  transition: opacity .6s ease, transform .6s ease;
 }
-button:hover { filter: brightness(1.06); }
-button:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
-button.gone { opacity: 0; transform: translateY(-16px) scale(.9); pointer-events: none; animation: none; }
-@media (min-width: 860px) { button { font-size: 44px; padding: 12px 48px 16px; } }
-
-button.again { font: 700 18px/1 Nunito, sans-serif; min-height: 44px; padding: 0 22px; animation: rise .5s ease both; box-shadow: 0 6px 24px #c6ff4d44; }
-@media (min-width: 860px) { button.again { font-size: 18px; padding: 0 24px; } }
+.bloom { color: #1b2a06; background: var(--lime); border: 0; box-shadow: 0 4px 18px #c6ff4d44; }
+.bloom.call { animation: call 2s ease-in-out infinite; }
+.openme { color: var(--ink); background: #ffffff14; border: 1px solid #ffffff40; }
+.actions button:hover { filter: brightness(1.08); }
+.actions button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
 /* ---------- The card: plain, easy-to-read type on a light card ---------- */
 .card {
   position: fixed;
   left: 50%;
-  bottom: max(16px, env(safe-area-inset-bottom));
+  bottom: calc(max(14px, env(safe-area-inset-bottom)) + 60px); /* above the buttons */
   width: min(440px, calc(100% - 32px));
-  max-height: 55vh;
+  max-height: 52vh;
   overflow-y: auto;
   translate: -50% 0;
   padding: 22px 24px 18px;
@@ -81,7 +72,7 @@ button.again { font: 700 18px/1 Nunito, sans-serif; min-height: 44px; padding: 0
   position: absolute; top: 8px; right: 8px;
   width: 44px; min-height: 44px; padding: 0;
   font: 400 28px/1 Nunito, sans-serif; color: #4a5a36;
-  background: none; box-shadow: none; animation: none; border-radius: 50%;
+  background: none; border: 0; cursor: pointer; border-radius: 50%;
 }
 .card .close:hover { background: #0000000d; }
 .card .close:focus-visible { outline: 2px solid #2f5d0a; outline-offset: 0; }
@@ -89,7 +80,6 @@ button.again { font: 700 18px/1 Nunito, sans-serif; min-height: 44px; padding: 0
   .card { left: auto; right: clamp(24px, 6vw, 96px); bottom: auto; top: 50%; translate: 0 -50%; width: 400px; max-height: 80vh; }
 }
 @keyframes cardIn { from { opacity: 0; transform: translateY(40px) scale(.96); } to { opacity: 1; transform: none; } }
-@keyframes rise { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
 
 /* ---------- The plant (always there, gently swaying) ---------- */
 .stem { fill: none; stroke: #3f9a3c; stroke-width: 8; stroke-linecap: round; }
@@ -117,7 +107,7 @@ button.again { font: 700 18px/1 Nunito, sans-serif; min-height: 44px; padding: 0
 .open .halo { animation: halo 1.6s ease 2.2s forwards, glow 4s ease-in-out 4s infinite; }
 .open .dew { animation: fade 1s ease forwards, twinkle 3s ease-in-out infinite; }
 
-@keyframes call { 0%, 100% { box-shadow: 0 0 0 0 #c6ff4d88, 0 8px 30px #c6ff4d55; transform: scale(1); } 50% { box-shadow: 0 0 0 14px #c6ff4d00, 0 8px 40px #c6ff4d88; transform: scale(1.04); } }
+@keyframes call { 0%, 100% { box-shadow: 0 0 0 0 #c6ff4d88; } 50% { box-shadow: 0 0 0 9px #c6ff4d00; } }
 @keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
 @keyframes budOpen { 0% { transform: scale(1); opacity: 1; } 40% { transform: scale(1.25); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
 @keyframes pop { to { transform: none; } }
@@ -131,5 +121,5 @@ button.again { font: 700 18px/1 Nunito, sans-serif; min-height: 44px; padding: 0
 
 /* Reduced motion: the bloom still plays when she taps, but nothing loops. */
 @media (prefers-reduced-motion: reduce) {
-  .sway, .head, .grass path, .bud, button, .card { animation: none; }
+  .sway, .head, .grass path, .bud, .bloom.call, .card { animation: none; }
 }
