@@ -55,7 +55,7 @@ export default function App() {
           {[...companions].reverse().map(c => side(c, false))}
           <Flower ref={flower} open={open} className="main" />
           {companions.map(c => side(c, true))}
-          <Meadow />
+          <Meadow open={open} />
         </div>
         <nav className="actions">
           <button type="button" className={`bloom${open ? '' : ' call'}`} onPointerDown={stop} onClick={bloom}>
