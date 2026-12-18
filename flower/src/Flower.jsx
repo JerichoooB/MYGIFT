@@ -1,3 +1,5 @@
+import { forwardRef } from 'react'
+
 // A lime "Limelight" hydrangea: a dome made of many small four-petal florets.
 
 // Small seeded random generator, so the cluster looks the same on every visit.
@@ -49,8 +51,9 @@ function Floret({ f }) {
   )
 }
 
-const head = cluster({ count: 78, rx: 112, ry: 98, size: 21, seed: 7, start: 2.4, spread: 2.1 })
-const mini = cluster({ count: 16, rx: 32, ry: 28, size: 11, seed: 21, start: 3.4, spread: 0.9 })
+// Delays are seconds after "Open me" is tapped.
+const head = cluster({ count: 78, rx: 112, ry: 98, size: 21, seed: 7, start: 0.5, spread: 2.2 })
+const mini = cluster({ count: 16, rx: 32, ry: 28, size: 11, seed: 21, start: 1.4, spread: 0.9 })
 
 // Hydrangea leaves: broad ovals with a toothed edge and side veins.
 function leafPath(len, wid) {
@@ -67,9 +70,9 @@ function leafPath(len, wid) {
 }
 
 const leaves = [
-  { x: 252, y: 470, angle: -24, len: 120, wid: 36, delay: 1.3 },
-  { x: 256, y: 392, angle: 202, len: 104, wid: 32, delay: 1.7 },
-  { x: 249, y: 560, angle: 212, len: 96, wid: 30, delay: 1.1 },
+  { x: 252, y: 470, angle: -24, len: 120, wid: 36, },
+  { x: 256, y: 392, angle: 202, len: 104, wid: 32, },
+  { x: 249, y: 560, angle: 212, len: 96, wid: 30, },
 ]
 
 const grass = Array.from({ length: 34 }, (_, i) => {
@@ -87,15 +90,24 @@ const buds = Array.from({ length: 13 }, (_, i) => {
 }).reverse()
 
 const dew = [
-  { x: 172, y: 236, r: 4, delay: 6.2 },
-  { x: 322, y: 182, r: 3, delay: 6.5 },
-  { x: 330, y: 436, r: 3.5, delay: 6.8 },
-  { x: 196, y: 388, r: 3, delay: 7.1 },
+  { x: 172, y: 236, r: 4, delay: 3.2 },
+  { x: 322, y: 182, r: 3, delay: 3.5 },
+  { x: 330, y: 436, r: 3.5, delay: 2.4 },
+  { x: 196, y: 388, r: 3, delay: 2.7 },
 ]
 
-export default function Flower() {
+// Closed bud: overlapping green sepals, shown until "Open me" is tapped.
+const sepals = [-50, -25, 0, 25, 50]
+
+const Flower = forwardRef(function Flower({ open }, ref) {
   return (
-    <svg className="flower" viewBox="0 0 500 650" role="img" aria-label="A lime green hydrangea blooming">
+    <svg
+      ref={ref}
+      className={`flower${open ? ' open' : ''}`}
+      viewBox="50 80 400 570"
+      role="img"
+      aria-label={open ? 'A lime green hydrangea in full bloom' : 'A closed hydrangea bud'}
+    >
       <defs>
         <radialGradient id="gDome" cx=".45" cy=".4" r=".6">
           <stop offset="0" stopColor="#6fae1e" />
@@ -118,11 +130,11 @@ export default function Flower() {
 
       <g className="sway">
         {/* side stems: tight buds on the left, a small young cluster on the right */}
-        <path className="stem thin" style={{ animationDelay: '1.6s' }} pathLength="1" d="M249 600 C 230 540, 170 520, 150 435" />
-        <path className="stem thin" style={{ animationDelay: '1.9s' }} pathLength="1" d="M253 520 C 280 470, 350 460, 360 400" />
+        <path className="stem thin" d="M249 600 C 230 540, 170 520, 150 435" />
+        <path className="stem thin" d="M253 520 C 280 470, 350 460, 360 400" />
 
         <g transform="translate(150 428)">
-          <g className="grow" style={{ animationDelay: '3s' }}>
+          <g>
             {buds.map((b, i) => (
               <circle key={i} cx={b.x} cy={b.y} r={b.r} fill={i % 3 ? '#9fdc3a' : '#c6f06a'} stroke="#4f8a1c" strokeWidth=".8" />
             ))}
@@ -130,15 +142,15 @@ export default function Flower() {
         </g>
 
         <g transform="translate(360 388)">
-          <ellipse className="grow" style={{ animationDelay: '3.3s' }} rx="30" ry="26" fill="url(#gDome)" />
+          <ellipse className="dome" style={{ animationDelay: '1.2s' }} rx="30" ry="26" fill="url(#gDome)" />
           {mini.map((f, i) => <Floret key={i} f={f} />)}
         </g>
 
-        <path className="stem" pathLength="1" d="M250 650 C 238 545, 275 455, 255 355 S 246 262, 250 225" />
+        <path className="stem" d="M250 650 C 238 545, 275 455, 255 355 S 246 262, 250 225" />
 
         {leaves.map((l, i) => (
           <g key={i} transform={`translate(${l.x} ${l.y}) rotate(${l.angle})`}>
-            <g className="grow" style={{ animationDelay: `${l.delay}s` }}>
+            <g>
               <path className="leaf" fill="url(#gLeaf)" d={leafPath(l.len, l.wid)} />
               <path className="rib" d={`M2 0 L ${l.len * 0.95} 0`} />
               {[0.25, 0.45, 0.65].map(p => (
@@ -154,6 +166,13 @@ export default function Flower() {
             {/* dark dome fills the gaps between florets so the head looks full and round */}
             <ellipse className="dome" rx="108" ry="95" fill="url(#gDome)" />
             {head.map((f, i) => <Floret key={i} f={f} />)}
+            <g className="bud">
+              <ellipse rx="26" ry="30" cy="-4" fill="#9fdc3a" />
+              {sepals.map(a => (
+                <path key={a} transform={`rotate(${a})`} fill={a ? '#4f9a24' : '#5fae2a'} stroke="#2f6b14" strokeWidth=".8"
+                  d="M0 26 C -20 10 -18 -22 0 -40 C 18 -22 20 10 0 26Z" />
+              ))}
+            </g>
           </g>
         </g>
 
@@ -176,4 +195,6 @@ export default function Flower() {
       </g>
     </svg>
   )
-}
+})
+
+export default Flower

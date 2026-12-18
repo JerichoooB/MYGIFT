@@ -42,8 +42,12 @@ function drawPetal(cx, p, W, H) {
 const Sky = forwardRef(function Sky(_, ref) {
   const canvas = useRef(null)
   const hearts = useRef([])
+  const bloomedAt = useRef(null)
 
   useImperativeHandle(ref, () => ({
+    bloom() {
+      bloomedAt.current = performance.now()
+    },
     burst(x, y, n = 16) {
       for (let i = 0; i < n; i++) {
         const a = Math.random() * Math.PI * 2
@@ -64,7 +68,6 @@ const Sky = forwardRef(function Sky(_, ref) {
   useEffect(() => {
     const cv = canvas.current
     const cx = cv.getContext('2d')
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
     let W = 0, H = 0, frame = 0
 
     const resize = () => {
@@ -82,7 +85,7 @@ const Sky = forwardRef(function Sky(_, ref) {
     const stars = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random() * 0.7, r: rand(0.3, 1.2), phase: rand(0, 6.28) }))
     const flies = Array.from({ length: 45 }, () => ({ x: Math.random(), y: Math.random(), r: rand(0.8, 2.4), speed: rand(0.0001, 0.0005), phase: rand(0, 6.28) }))
     const newPetal = top => ({ x: Math.random(), y: top ? rand(-0.2, -0.05) : Math.random(), size: rand(5, 9), rot: rand(0, 6.28), flip: rand(0, 6.28), vy: rand(0.0006, 0.0013), sway: rand(0, 6.28) })
-    const petals = Array.from({ length: 10 }, () => newPetal(false))
+    const petals = Array.from({ length: 10 }, () => newPetal(true))
 
     const draw = t => {
       cx.clearRect(0, 0, W, H)
@@ -99,10 +102,8 @@ const Sky = forwardRef(function Sky(_, ref) {
       cx.shadowColor = '#d8ff6a'
       cx.shadowBlur = 12
       for (const f of flies) {
-        if (!still) {
-          f.y -= f.speed * 16
-          if (f.y < -0.02) { f.y = 1.02; f.x = Math.random() }
-        }
+        f.y -= f.speed * 16
+        if (f.y < -0.02) { f.y = 1.02; f.x = Math.random() }
         const alpha = 0.3 + 0.5 * Math.sin(t / 900 + f.phase)
         cx.fillStyle = `rgba(220,255,140,${Math.max(alpha, 0)})`
         cx.beginPath()
@@ -111,16 +112,14 @@ const Sky = forwardRef(function Sky(_, ref) {
       }
       cx.shadowBlur = 0
 
-      // petals start falling once the flower has bloomed
-      if (t > 4500) {
+      // florets start drifting down once the flower has bloomed
+      if (bloomedAt.current !== null && t - bloomedAt.current > 2500) {
         for (const p of petals) {
-          if (!still) {
-            p.y += p.vy * 16
-            p.x += Math.sin(t / 1300 + p.sway) * 0.0006
-            p.rot += 0.01
-            p.flip += 0.03
-            if (p.y > 1.05) Object.assign(p, newPetal(true))
-          }
+          p.y += p.vy * 16
+          p.x += Math.sin(t / 1300 + p.sway) * 0.0006
+          p.rot += 0.01
+          p.flip += 0.03
+          if (p.y > 1.05) Object.assign(p, newPetal(true))
           drawPetal(cx, p, W, H)
         }
       }
