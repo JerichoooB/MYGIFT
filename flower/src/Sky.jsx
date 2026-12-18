@@ -27,14 +27,18 @@ function drawPetal(cx, p, W, H) {
   g.addColorStop(0, '#e4ffa6')
   g.addColorStop(1, '#7fd41a')
   cx.fillStyle = g
-  cx.beginPath()
-  cx.ellipse(0, 0, p.size * 0.45, p.size, 0, 0, Math.PI * 2)
-  cx.fill()
+  // a tiny four-petal hydrangea floret
+  for (let k = 0; k < 4; k++) {
+    cx.beginPath()
+    cx.ellipse(0, -p.size * 0.5, p.size * 0.38, p.size * 0.55, 0, 0, Math.PI * 2)
+    cx.fill()
+    cx.rotate(Math.PI / 2)
+  }
   cx.restore()
 }
 
 // Full-screen canvas behind the flower: twinkling stars, drifting fireflies,
-// falling lime petals, and heart bursts on tap.
+// falling lime hydrangea florets, and heart bursts on tap.
 const Sky = forwardRef(function Sky(_, ref) {
   const canvas = useRef(null)
   const hearts = useRef([])

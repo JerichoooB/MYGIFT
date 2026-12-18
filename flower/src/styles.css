@@ -115,22 +115,20 @@ button:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
   animation: draw 2.2s ease-in-out .3s forwards;
 }
 .stem.thin { stroke-width: 4.5; stroke: #489f3f; animation-duration: 1.4s; }
+.dome { transform: scale(.1); animation: pop 2.3s cubic-bezier(.4, 0, .6, 1) 2.4s forwards; }
 .grow { transform: scale(0); animation: pop 1s cubic-bezier(.3, 1.5, .5, 1) forwards; }
-.rib { fill: none; stroke: #b9f08a66; stroke-width: 1.5; }
-.petal { transform: scale(0) rotate(-25deg); animation: pop 1.3s cubic-bezier(.3, 1.35, .5, 1) forwards; }
-.petal path:first-child { stroke: #ffffff2a; stroke-width: 1; }
-.vein { fill: none; stroke: #ffffff40; stroke-width: 1.2; stroke-linecap: round; }
-.core { transform: scale(0); animation: pop .9s cubic-bezier(.3, 1.6, .5, 1) 4.6s forwards; }
-.stamen { transform: scale(0); animation: pop .7s cubic-bezier(.3, 1.6, .5, 1) forwards; }
-.stamen line { stroke: #f3ffb0; stroke-width: 1.4; }
-.stamen circle { fill: #ffd84d; }
+.rib { fill: none; stroke: #b9f08a66; stroke-width: 1.3; }
+.petal { transform: scale(0) rotate(-40deg); animation: pop 1.1s cubic-bezier(.3, 1.35, .5, 1) forwards; }
+.sepal { stroke: #4f8a1c; stroke-width: .7; stroke-opacity: .55; }
+.eye { fill: #f6ffd6; stroke: #6aa51f; stroke-width: .8; }
+.leaf { stroke: #164d26; stroke-width: .8; }
 .halo { fill: #b6ff4a; opacity: 0; animation: halo 1.6s ease 4.2s forwards, glow 4s ease-in-out 6s infinite; }
 .dew { opacity: 0; animation: fade 1s ease forwards, twinkle 3s ease-in-out infinite; }
 .dew circle:first-child { fill: #e9fff6aa; stroke: #ffffffaa; stroke-width: .6; }
 .ground { opacity: 0; animation: fade 2s ease 2s forwards; }
 .grass path { fill: #2d6b25; transform-box: fill-box; transform-origin: 50% 100%; animation: grass 4s ease-in-out infinite; }
 .sway { transform-origin: 250px 650px; animation: sway 6s ease-in-out 2.5s infinite; }
-.head { transform-origin: 250px 220px; animation: turn 9s ease-in-out 5s infinite; }
+.head { transform-origin: 250px 215px; animation: turn 9s ease-in-out 5s infinite; }
 
 @keyframes draw { to { stroke-dashoffset: 0; } }
 @keyframes pop { to { transform: none; } }
