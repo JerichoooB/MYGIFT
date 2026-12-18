@@ -1,16 +1,20 @@
 :root {
   color-scheme: dark;
-  --bg: #1b0e26;
-  --bg2: #3a1747;
-  --ink: #fbe9f2;
-  --soft: #d9b3c9;
-  --gold: #ffd36e;
+  --bg: #0d0a1e;
+  --bg2: #2a1c4a;
+  --ink: #f4fbe8;
+  --soft: #c9d9b0;
+  --lime: #c6ff4d;
+  --pink: #ff8fb8;
 }
 * { box-sizing: border-box; min-width: 0; }
 html, body, #root, .app { height: 100%; }
 body {
   margin: 0;
-  background: radial-gradient(ellipse at 50% 30%, var(--bg2), var(--bg) 70%);
+  background:
+    radial-gradient(ellipse at 50% 0%, #3b2a66 0%, transparent 55%),
+    radial-gradient(ellipse at 50% 100%, #1d3a12 0%, transparent 45%),
+    linear-gradient(var(--bg2), var(--bg));
   color: var(--ink);
   font: 16px/1.55 Nunito, system-ui, sans-serif;
   overflow: hidden;
@@ -19,57 +23,127 @@ body {
 .app { cursor: pointer; user-select: none; }
 .sky { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
+/* ---------- Phone (default): name on top, flower, then "I love you" ---------- */
 main {
   position: relative;
   height: 100%;
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-areas: "head" "flower" "foot";
+  grid-template-rows: auto minmax(0, 1fr) auto;
   justify-items: center;
-  padding: clamp(16px, 4vh, 40px) 16px;
+  gap: 4px;
+  padding: max(20px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  text-align: center;
 }
-header { text-align: center; }
+header { grid-area: head; }
+footer { grid-area: foot; display: grid; justify-items: center; gap: 10px; }
+.flower { grid-area: flower; width: 100%; height: 100%; overflow: visible; }
+
+.to {
+  margin: 0;
+  font: 600 clamp(20px, 5.5vw, 26px)/1.2 "Dancing Script", cursive;
+  color: var(--soft);
+  opacity: 0;
+  animation: rise 1.2s ease 5s forwards;
+}
 h1 {
   margin: 0;
-  font: 600 clamp(36px, 7vw, 56px)/1.05 "Dancing Script", cursive;
-  text-shadow: 0 0 24px #ff7aa866;
-  opacity: 0;
-  animation: fade 1.6s ease 5.6s forwards;
+  font: 400 clamp(46px, 13vw, 64px)/1.1 "Great Vibes", cursive;
+  color: var(--lime);
+  text-shadow: 0 0 18px #b6ff4a88, 0 0 48px #b6ff4a44;
+  white-space: nowrap;
 }
-p { margin: .4em 0 0; color: var(--soft); opacity: 0; animation: fade 1.6s ease 6.4s forwards; }
+h1 span { display: inline-block; opacity: 0; transform: translateY(14px) scale(.8); animation: letter .8s cubic-bezier(.3, 1.4, .5, 1) forwards; }
+
+.love {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: .3em;
+  font: 700 clamp(34px, 10vw, 46px)/1.1 "Dancing Script", cursive;
+  color: var(--pink);
+  text-shadow: 0 0 22px #ff5c8d88;
+  opacity: 0;
+  animation: rise 1.2s ease 7.1s forwards;
+}
+.beat { width: .75em; fill: #ff5c8d; filter: drop-shadow(0 0 8px #ff5c8d); animation: beat 1.1s ease-in-out 8s infinite; }
+
 button {
   font: 600 16px Nunito, sans-serif;
   color: var(--ink);
-  background: #ffffff14;
-  border: 1px solid #ffffff33;
+  background: #ffffff12;
+  border: 1px solid #ffffff30;
   border-radius: 999px;
   min-height: 44px;
   padding: 0 22px;
   cursor: pointer;
   opacity: 0;
-  animation: fade 1s ease 7s forwards;
+  animation: rise 1s ease 8.2s forwards;
 }
-button:hover { background: #ffffff24; }
-button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+button:hover { background: #c6ff4d22; border-color: #c6ff4d66; }
+button:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
 
-.flower { width: min(92vw, 62vh); height: 100%; max-height: 72vh; overflow: visible; align-self: end; }
+/* ---------- Laptop / wide screens: words on the left, flower on the right ---------- */
+@media (min-width: 860px) and (min-aspect-ratio: 1/1) {
+  main {
+    grid-template-areas: "head flower" "foot flower";
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    grid-template-rows: 1fr 1fr;
+    column-gap: clamp(24px, 4vw, 72px);
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 40px clamp(24px, 5vw, 64px);
+  }
+  header { align-self: end; padding-bottom: 12px; }
+  footer { align-self: start; padding-top: 12px; }
+  .to { font-size: clamp(26px, 2.6vw, 36px); }
+  h1 { font-size: clamp(64px, 7.2vw, 108px); }
+  .love { font-size: clamp(44px, 4.6vw, 68px); }
+  footer::before {
+    content: "";
+    width: 180px;
+    height: 1px;
+    margin-bottom: 8px;
+    background: linear-gradient(90deg, transparent, #c6ff4d88, transparent);
+  }
+}
+
+/* ---------- Flower parts ---------- */
 .stem {
-  fill: none; stroke: #3f9a5c; stroke-width: 7; stroke-linecap: round;
+  fill: none; stroke: #3f9a3c; stroke-width: 8; stroke-linecap: round;
   stroke-dasharray: 1; stroke-dashoffset: 1;
   animation: draw 2.2s ease-in-out .3s forwards;
 }
+.stem.thin { stroke-width: 4.5; stroke: #489f3f; animation-duration: 1.4s; }
 .grow { transform: scale(0); animation: pop 1s cubic-bezier(.3, 1.5, .5, 1) forwards; }
-.petal { stroke: #ffffff22; transform: scale(0) rotate(-25deg); animation: pop 1.3s cubic-bezier(.3, 1.35, .5, 1) forwards; }
+.rib { fill: none; stroke: #b9f08a66; stroke-width: 1.5; }
+.petal { transform: scale(0) rotate(-25deg); animation: pop 1.3s cubic-bezier(.3, 1.35, .5, 1) forwards; }
+.petal path:first-child { stroke: #ffffff2a; stroke-width: 1; }
+.vein { fill: none; stroke: #ffffff40; stroke-width: 1.2; stroke-linecap: round; }
 .core { transform: scale(0); animation: pop .9s cubic-bezier(.3, 1.6, .5, 1) 4.6s forwards; }
-.halo { fill: #ff6f9f; opacity: 0; animation: halo 1.5s ease 4.2s forwards; }
-.sway { transform-origin: 200px 600px; animation: sway 6s ease-in-out 2.5s infinite; }
-.head { transform-origin: 200px 210px; animation: turn 9s ease-in-out 5s infinite; }
+.stamen { transform: scale(0); animation: pop .7s cubic-bezier(.3, 1.6, .5, 1) forwards; }
+.stamen line { stroke: #f3ffb0; stroke-width: 1.4; }
+.stamen circle { fill: #ffd84d; }
+.halo { fill: #b6ff4a; opacity: 0; animation: halo 1.6s ease 4.2s forwards, glow 4s ease-in-out 6s infinite; }
+.dew { opacity: 0; animation: fade 1s ease forwards, twinkle 3s ease-in-out infinite; }
+.dew circle:first-child { fill: #e9fff6aa; stroke: #ffffffaa; stroke-width: .6; }
+.ground { opacity: 0; animation: fade 2s ease 2s forwards; }
+.grass path { fill: #2d6b25; transform-box: fill-box; transform-origin: 50% 100%; animation: grass 4s ease-in-out infinite; }
+.sway { transform-origin: 250px 650px; animation: sway 6s ease-in-out 2.5s infinite; }
+.head { transform-origin: 250px 220px; animation: turn 9s ease-in-out 5s infinite; }
 
 @keyframes draw { to { stroke-dashoffset: 0; } }
 @keyframes pop { to { transform: none; } }
 @keyframes fade { to { opacity: 1; } }
-@keyframes halo { to { opacity: .35; } }
-@keyframes sway { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(2.2deg); } 70% { transform: rotate(-2deg); } }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes letter { to { opacity: 1; transform: none; } }
+@keyframes halo { to { opacity: .3; } }
+@keyframes glow { 0%, 100% { opacity: .3; } 50% { opacity: .45; } }
+@keyframes twinkle { 0%, 100% { filter: none; } 50% { filter: drop-shadow(0 0 4px #fff); } }
+@keyframes beat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.25); } 30% { transform: scale(1); } 45% { transform: scale(1.15); } }
+@keyframes sway { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(2deg); } 70% { transform: rotate(-1.8deg); } }
 @keyframes turn { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(6deg); } }
+@keyframes grass { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
