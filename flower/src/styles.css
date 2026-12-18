@@ -1,0 +1,76 @@
+:root {
+  color-scheme: dark;
+  --bg: #1b0e26;
+  --bg2: #3a1747;
+  --ink: #fbe9f2;
+  --soft: #d9b3c9;
+  --gold: #ffd36e;
+}
+* { box-sizing: border-box; min-width: 0; }
+html, body, #root, .app { height: 100%; }
+body {
+  margin: 0;
+  background: radial-gradient(ellipse at 50% 30%, var(--bg2), var(--bg) 70%);
+  color: var(--ink);
+  font: 16px/1.55 Nunito, system-ui, sans-serif;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+.app { cursor: pointer; user-select: none; }
+.sky { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+main {
+  position: relative;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  padding: clamp(16px, 4vh, 40px) 16px;
+}
+header { text-align: center; }
+h1 {
+  margin: 0;
+  font: 600 clamp(36px, 7vw, 56px)/1.05 "Dancing Script", cursive;
+  text-shadow: 0 0 24px #ff7aa866;
+  opacity: 0;
+  animation: fade 1.6s ease 5.6s forwards;
+}
+p { margin: .4em 0 0; color: var(--soft); opacity: 0; animation: fade 1.6s ease 6.4s forwards; }
+button {
+  font: 600 16px Nunito, sans-serif;
+  color: var(--ink);
+  background: #ffffff14;
+  border: 1px solid #ffffff33;
+  border-radius: 999px;
+  min-height: 44px;
+  padding: 0 22px;
+  cursor: pointer;
+  opacity: 0;
+  animation: fade 1s ease 7s forwards;
+}
+button:hover { background: #ffffff24; }
+button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+.flower { width: min(92vw, 62vh); height: 100%; max-height: 72vh; overflow: visible; align-self: end; }
+.stem {
+  fill: none; stroke: #3f9a5c; stroke-width: 7; stroke-linecap: round;
+  stroke-dasharray: 1; stroke-dashoffset: 1;
+  animation: draw 2.2s ease-in-out .3s forwards;
+}
+.grow { transform: scale(0); animation: pop 1s cubic-bezier(.3, 1.5, .5, 1) forwards; }
+.petal { stroke: #ffffff22; transform: scale(0) rotate(-25deg); animation: pop 1.3s cubic-bezier(.3, 1.35, .5, 1) forwards; }
+.core { transform: scale(0); animation: pop .9s cubic-bezier(.3, 1.6, .5, 1) 4.6s forwards; }
+.halo { fill: #ff6f9f; opacity: 0; animation: halo 1.5s ease 4.2s forwards; }
+.sway { transform-origin: 200px 600px; animation: sway 6s ease-in-out 2.5s infinite; }
+.head { transform-origin: 200px 210px; animation: turn 9s ease-in-out 5s infinite; }
+
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes pop { to { transform: none; } }
+@keyframes fade { to { opacity: 1; } }
+@keyframes halo { to { opacity: .35; } }
+@keyframes sway { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(2.2deg); } 70% { transform: rotate(-2deg); } }
+@keyframes turn { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(6deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
+}
